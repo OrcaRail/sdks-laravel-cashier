@@ -87,6 +87,52 @@ final class Payment
         return null;
     }
 
+    /**
+     * True when the payment goes to an address OrcaRail holds no key for: a
+     * receiver contract, or straight to the merchant.
+     */
+    public function isNonCustodial(): bool
+    {
+        return $this->intent->non_custodial === true;
+    }
+
+    /**
+     * How the payment settles: evm_receiver, btc_xpub, solana_direct, or
+     * legacy (an OrcaRail deposit address, withdrawn automatically).
+     */
+    public function settlementType(): string
+    {
+        $type = $this->settlementField('type');
+
+        return is_string($type) && $type !== '' ? $type : 'legacy';
+    }
+
+    /** The receiver contract, the derived Bitcoin address, or the merchant's Solana address. */
+    public function settlementAddress(): ?string
+    {
+        $address = $this->settlementField('address');
+
+        return is_string($address) && $address !== '' ? $address : null;
+    }
+
+    /** The on-chain transaction that settled the payment, once settled. */
+    public function settlementTransactionHash(): ?string
+    {
+        $hash = $this->settlementField('tx_hash');
+
+        return is_string($hash) && $hash !== '' ? $hash : null;
+    }
+
+    private function settlementField(string $key): mixed
+    {
+        $settlement = $this->intent->settlement ?? null;
+        if ($settlement instanceof OrcaRailObject) {
+            return $settlement->{$key};
+        }
+
+        return is_array($settlement) ? ($settlement[$key] ?? null) : null;
+    }
+
     public function asOrcaRailObject(): OrcaRailObject
     {
         return $this->intent;

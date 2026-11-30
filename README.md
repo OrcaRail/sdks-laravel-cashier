@@ -131,6 +131,10 @@ Route::get('/orders/return', function (Request $request) {
 })->name('orders.return');
 ```
 
+Each `Payment` also says how it settles (read-only): `isNonCustodial()`, `settlementType()`
+(`evm_receiver`, `btc_xpub`, `solana_direct` or `legacy`), `settlementAddress()` and
+`settlementTransactionHash()` (the settling transaction, once settled).
+
 ## Webhooks
 
 Cashier registers `POST /orcarail/webhook` (configurable via `ORCARAIL_WEBHOOK_PATH`) and verifies the timestamped `x-webhook-timestamp` + `x-webhook-signature-v2` HMAC headers. Deliveries older than five minutes are rejected (replay protection); the legacy body-only `x-webhook-signature` is not accepted.

@@ -29,4 +29,33 @@ final class PaymentTest extends TestCase
         $this->assertTrue($payment->requiresAction());
         $this->assertFalse($payment->isCompleted());
     }
+
+    public function test_settlement_fields_of_a_non_custodial_payment(): void
+    {
+        $payment = new Payment(new OrcaRailObject([
+            'id' => 'pi_nc',
+            'status' => 'completed',
+            'non_custodial' => true,
+            'settlement' => [
+                'type' => 'evm_receiver',
+                'address' => '0x51f1aa6247ac75a7eee4eb23ceb11bff6f30e955',
+                'tx_hash' => '0xclaim',
+            ],
+        ]));
+
+        $this->assertTrue($payment->isNonCustodial());
+        $this->assertSame('evm_receiver', $payment->settlementType());
+        $this->assertSame('0x51f1aa6247ac75a7eee4eb23ceb11bff6f30e955', $payment->settlementAddress());
+        $this->assertSame('0xclaim', $payment->settlementTransactionHash());
+    }
+
+    public function test_a_response_without_settlement_fields_reads_as_legacy(): void
+    {
+        $payment = new Payment(new OrcaRailObject(['id' => 'pi_old', 'status' => 'processing']));
+
+        $this->assertFalse($payment->isNonCustodial());
+        $this->assertSame('legacy', $payment->settlementType());
+        $this->assertNull($payment->settlementAddress());
+        $this->assertNull($payment->settlementTransactionHash());
+    }
 }
