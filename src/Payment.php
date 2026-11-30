@@ -97,8 +97,9 @@ final class Payment
     }
 
     /**
-     * How the payment settles: evm_receiver, btc_xpub, solana_direct, or
-     * legacy (an OrcaRail deposit address, withdrawn automatically).
+     * How the payment settles: evm_receiver, evm_hub (an auto-charge the
+     * SubscriptionHub pulled), btc_xpub, solana_direct, or legacy (an OrcaRail
+     * deposit address, withdrawn automatically).
      */
     public function settlementType(): string
     {
@@ -107,7 +108,7 @@ final class Payment
         return is_string($type) && $type !== '' ? $type : 'legacy';
     }
 
-    /** The receiver contract, the derived Bitcoin address, or the merchant's Solana address. */
+    /** The receiver contract, the SubscriptionHub, the derived Bitcoin address, or the merchant's Solana address. */
     public function settlementAddress(): ?string
     {
         $address = $this->settlementField('address');
