@@ -98,8 +98,8 @@ final class Payment
 
     /**
      * How the payment settles: evm_receiver, evm_hub (an auto-charge the
-     * SubscriptionHub pulled), btc_xpub, solana_direct, or legacy (an OrcaRail
-     * deposit address, withdrawn automatically).
+     * SubscriptionHub pulled), btc_xpub, solana_direct, or legacy (deprecated:
+     * only payments made before custody was retired, or with no settlement block).
      */
     public function settlementType(): string
     {

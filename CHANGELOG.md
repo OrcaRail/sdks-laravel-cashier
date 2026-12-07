@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Deprecated: `Payment::settlementType()` returning `legacy`. Only payments made before
+  OrcaRail retired custody (or with no settlement block) report it; it is removed in the
+  next major version.
+
 ## 2.0.0
 
 - **Breaking, security:** `Subscription::active()` (and so `subscribed()`) now only
